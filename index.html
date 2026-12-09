@@ -8,7 +8,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#0e2b2e;color:#fff;font-family:"Noto Kufi Arabic","Segoe UI",Tahoma,sans-serif;overflow:hidden}
 #stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;touch-action:pan-y}
-#book{position:relative;width:min(94vw,1000px);aspect-ratio:1.4142/1;max-height:86vh;perspective:2400px}
+#book{position:relative;width:min(96vw,1000px,calc(94vh * 1.4142));aspect-ratio:1.4142/1;perspective:2400px}
 .page{position:absolute;inset:0;backface-visibility:hidden;transform-origin:right center;transition:transform .55s cubic-bezier(.4,0,.2,1),opacity .55s;background:#fff;box-shadow:0 12px 40px rgba(0,0,0,.45);border-radius:3px;overflow:hidden}
 .page img{width:100%;height:100%;object-fit:contain;display:block;background:#f8f6f1}
 .page.turn{transform:rotateY(-118deg);opacity:0}
@@ -22,7 +22,7 @@ button:active{transform:scale(.97)}
 </head>
 <body>
 <div id="stage"><div id="book"></div></div>
-<div id="hint">اسحب يمين أو شمال لتقليب الصفحات</div>
+<div id="hint">اسحب للتقليب</div>
 <div id="bar"><button id="prev">السابق</button><span id="cnt">…</span><button id="next">التالي</button></div>
 <script src="pages-1.js"></script><script src="pages-2.js"></script><script src="pages-3.js"></script><script src="pages-4.js"></script>
 <script>
@@ -38,13 +38,16 @@ function go(n){idx=Math.max(0,Math.min(TOTAL-1,n));render();}
 document.getElementById('next').onclick=()=>go(idx+1);
 document.getElementById('prev').onclick=()=>go(idx-1);
 addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(idx+1);if(e.key==='ArrowRight')go(idx-1);});
-let x0=null;
+let x0=null,y0=null;
 const st=document.getElementById('stage');
-st.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;},{passive:true});
-st.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;
- if(Math.abs(dx)>45)go(dx>0?idx+1:idx-1);x0=null;},{passive:true});
+st.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY;},{passive:true});
+st.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;
+ const d=Math.abs(dx)>=Math.abs(dy)?dx:dy;
+ if(Math.abs(d)>45)go(d>0?idx+1:idx-1);x0=null;y0=null;},{passive:true});
 st.addEventListener('click',e=>{if(e.target.closest('#bar'))return;go(idx+1);});
-setTimeout(()=>{const h=document.getElementById('hint');if(h)h.style.opacity=0;},4000);
+const hintEl=document.getElementById('hint');
+if(hintEl){hintEl.textContent=(innerHeight>innerWidth?'لف الموبايل بالعرض تشوف الصفحة أكبر · اسحب للتقليب':'اسحب يمين أو شمال لتقليب الصفحات');}
+setTimeout(()=>{if(hintEl)hintEl.style.opacity=0;},5000);
 render();
 </script>
 </body>
