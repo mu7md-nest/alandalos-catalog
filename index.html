@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>كتالوج الأندلس 2026</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0e2b2e;color:#fff;font-family:"Noto Kufi Arabic","Segoe UI",Tahoma,sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;touch-action:pan-y}
+#book{position:relative;width:min(94vw,1000px);aspect-ratio:1.4142/1;max-height:86vh;perspective:2400px}
+.page{position:absolute;inset:0;backface-visibility:hidden;transform-origin:right center;transition:transform .55s cubic-bezier(.4,0,.2,1),opacity .55s;background:#fff;box-shadow:0 12px 40px rgba(0,0,0,.45);border-radius:3px;overflow:hidden}
+.page img{width:100%;height:100%;object-fit:contain;display:block;background:#f8f6f1}
+.page.turn{transform:rotateY(-118deg);opacity:0}
+.page.prev{transform:rotateY(118deg);opacity:0}
+#bar{position:fixed;bottom:0;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:14px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to top,rgba(6,26,28,.92),rgba(6,26,28,0))}
+button{border:1px solid rgba(185,154,91,.7);background:rgba(18,59,63,.85);color:#fff;font:inherit;font-size:15px;padding:9px 18px;border-radius:999px;cursor:pointer}
+button:active{transform:scale(.97)}
+#cnt{font-size:13px;color:#cfe0df;min-width:74px;text-align:center;font-variant-numeric:tabular-nums}
+#hint{position:fixed;top:12px;left:0;right:0;text-align:center;font-size:12px;color:rgba(207,224,223,.7);transition:opacity .6s;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="stage"><div id="book"></div></div>
+<div id="hint">اسحب يمين أو شمال لتقليب الصفحات</div>
+<div id="bar"><button id="prev">السابق</button><span id="cnt">…</span><button id="next">التالي</button></div>
+<script src="pages-1.js"></script><script src="pages-2.js"></script><script src="pages-3.js"></script><script src="pages-4.js"></script>
+<script>
+const P=PAGES||[], book=document.getElementById('book');
+const TOTAL=P.length, layers=[];
+for(let i=0;i<TOTAL;i++){const d=document.createElement('div');d.className='page';
+ const im=document.createElement('img');im.src=P[i];im.alt='';d.appendChild(im);
+ d.style.zIndex=TOTAL-i;book.appendChild(d);layers.push(d);}
+const cnt=document.getElementById('cnt');
+let idx=0;
+function render(){layers.forEach((d,i)=>{d.classList.toggle('turn',i<idx);d.classList.toggle('prev',i>idx);});cnt.textContent=(idx+1)+' / '+TOTAL;}
+function go(n){idx=Math.max(0,Math.min(TOTAL-1,n));render();}
+document.getElementById('next').onclick=()=>go(idx+1);
+document.getElementById('prev').onclick=()=>go(idx-1);
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(idx+1);if(e.key==='ArrowRight')go(idx-1);});
+let x0=null;
+const st=document.getElementById('stage');
+st.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;},{passive:true});
+st.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;
+ if(Math.abs(dx)>45)go(dx>0?idx+1:idx-1);x0=null;},{passive:true});
+st.addEventListener('click',e=>{if(e.target.closest('#bar'))return;go(idx+1);});
+setTimeout(()=>{const h=document.getElementById('hint');if(h)h.style.opacity=0;},4000);
+render();
+</script>
+</body>
+</html>
